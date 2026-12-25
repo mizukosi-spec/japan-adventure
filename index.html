@@ -11,11 +11,12 @@
   if(!blob){
    blob=await new Promise((resolve,reject)=>{const worker=new Worker('prepare-1.9.js');worker.onmessage=e=>{if(e.data.progress)bar.value+=e.data.progress;else{worker.terminate();if(e.data.error)reject(Error(e.data.error));else resolve(e.data.blob)}};worker.onerror=e=>{worker.terminate();reject(Error(e.message))};worker.postMessage('prepare')});
   }
-  bar.value=5;let html=await blob.text();
+  bar.value=5;const html=await blob.text();
   if(!html.startsWith('<!doctype html>')||!html.includes('Ver.1.9 STEP9'))throw Error('Invalid game');
-  // Add PWA metadata after verification, without changing the cached game.
-  html=html.replace(/<head(?:\s[^>]*)?>/i, head=>head+'<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon-192.png" sizes="192x192"><meta name="theme-color" content="#174c48">');
-  document.open();document.write(html);document.close();
+  // Insert before the known game title (also works with an implicit head).
+  document.open();document.write(html.replace(/<title(?:\s[^>]*)?>/i,title=>'<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon-192.png" sizes="192x192"><meta name="theme-color" content="#174c48">'+title));document.close();
+  // The game can omit an explicit head tag: use its parsed head, not a textual match.
+  if(document.head&&!document.querySelector('link[rel="manifest"]'))document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon-192.png" sizes="192x192"><meta name="theme-color" content="#174c48">');
  }catch(e){console.error(e);document.getElementById('loadmsg').textContent='読み込みに失敗しました。通信環境を確認してください。';document.getElementById('retry').hidden=false;}
 })();
 </script></body></html>

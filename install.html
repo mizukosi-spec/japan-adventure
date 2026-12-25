@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日本列島冒険記｜インストール</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon-192.png" sizes="192x192"><meta name="theme-color" content="#174c48">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#e9f3e2;color:#143e3b;font:16px/1.65 system-ui,sans-serif;padding:24px}main{width:min(100%,600px);background:#fff;border:1px solid #dce6d9;border-radius:24px;padding:clamp(24px,5vw,44px);box-shadow:0 14px 40px #174c481a;text-align:center}img{width:96px;height:96px;border-radius:20px}h1{font-size:clamp(25px,5vw,34px);line-height:1.3;margin:14px 0 6px}p{margin:12px 0}.lead{color:#4c6864}.actions{display:grid;gap:12px;margin:24px 0}button,a.action{font:600 17px/1.4 system-ui,sans-serif;border:0;border-radius:12px;padding:15px 20px;cursor:pointer;text-decoration:none;text-align:center}button{background:#17675c;color:white}a.action{border:1px solid #17675c;color:#17675c}button:focus-visible,a:focus-visible{outline:3px solid #e3ac42;outline-offset:3px}.help{text-align:left;border-top:1px solid #e4ebe2;padding-top:18px}ol{padding-left:1.6em;margin:8px 0}small{display:block;color:#4c6864}
+</style></head><body><main>
+<img src="./pwa-icon-192.png" alt=""><h1>日本列島冒険記</h1><p class="lead">Chromebookにインストールして冒険を始めよう。</p>
+<div class="actions"><button id="install" type="button">インストールする</button><a class="action" href="./">冒険記を開く</a></div>
+<p id="status" role="status" aria-live="polite">Chromeのインストール機能を確認しています。</p>
+<section class="help"><strong>インストールボタンが使えないとき</strong><ol><li>Chromeの右上「︙」を開きます。</li><li>「キャスト、保存、共有」から「ページをアプリとしてインストール」（または「日本列島冒険記をインストール」）を選びます。</li><li>インストールを押すと、ランチャーから起動できます。</li></ol><small>端末の管理設定によっては保護者の許可が必要です。初回の冒険記の起動はインターネットに接続して行ってください。</small></section>
+</main><script>
+let pending;
+const status=document.getElementById('status'),button=document.getElementById('install');
+if(matchMedia('(display-mode: standalone)').matches){button.hidden=true;status.textContent='インストール済みです。冒険記を開いてください。';}
+else{
+ status.textContent='ボタンを押して、Chromeの確認画面を開いてください。';
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();pending=e;status.textContent='インストールできます。';});
+ button.addEventListener('click',async()=>{
+  if(!pending){status.textContent='Chromeのメニューからインストールしてください（下の手順）。';return;}
+  const prompt=pending;pending=null;
+  try{await prompt.prompt();const result=await prompt.userChoice;status.textContent=result.outcome==='accepted'?'インストールを受け付けました。ランチャーから開けます。':'インストールは取り消されました。';}
+  catch(e){status.textContent='Chromeのメニューからインストールしてください。';}
+ });
+ addEventListener('appinstalled',()=>{button.hidden=true;status.textContent='インストールが完了しました。'});
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./pwa-sw.js',{scope:'./'}).catch(()=>{});
+</script></body></html>

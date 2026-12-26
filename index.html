@@ -1,21 +1,48 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon-192.png" sizes="192x192"><meta name="theme-color" content="#174c48"><title>日本列島冒険記 Ver.1.9.8</title><style>body{margin:0;background:#e9f3e2;color:#174c48;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}main{text-align:center;padding:2rem}progress{width:min(80vw,360px);accent-color:#17675c}button{padding:10px 20px;border:0;border-radius:10px;background:#17675c;color:white;font:inherit}</style></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon-192.png" sizes="192x192"><meta name="theme-color" content="#174c48"><title>日本列島冒険記 Ver.1.9.9</title><style>body{margin:0;background:#e9f3e2;color:#174c48;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}main{text-align:center;padding:2rem}progress{width:min(80vw,360px);accent-color:#17675c}button{padding:10px 20px;border:0;border-radius:10px;background:#17675c;color:white;font:inherit}</style></head>
 <body><main><h1>日本列島冒険記</h1><p id="loadmsg">冒険の準備をしています…</p><progress id="loadprogress" max="20" value="0"></progress><p id="retry" hidden><button onclick="location.reload()">もう一度読み込む</button></p></main>
 <script>
 (async()=>{
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./pwa-sw.js',{scope:'./'}).catch(e=>console.warn('PWA setup:',e));
  const bar=document.getElementById('loadprogress');
  try{
-  const version='1.9.8', expected='4646abb586ee53a0f2e119ea98f79cb9e256d78587b341ef359edb3129c09c82', priorExpected='d4436d27f989d9c67be54ae3b77921b0f2d2634470458e47d4f79eee53d81815', oldExpected='03b796e83f1c145967abb8d46f23826741c2a766698ceca2971f693d9b0516e2';
+  const version='1.9.9', expected='82a1126022917ae17b281f16bf83d49d00a94d4ffc5be301dfb8163735a8074e', baseExpected='4646abb586ee53a0f2e119ea98f79cb9e256d78587b341ef359edb3129c09c82', priorExpected='d4436d27f989d9c67be54ae3b77921b0f2d2634470458e47d4f79eee53d81815', oldExpected='03b796e83f1c145967abb8d46f23826741c2a766698ceca2971f693d9b0516e2';
   const verified=async(ver,hash)=>{try{const cache=await caches.open('japan-adventure-release-'+ver);const r=await cache.match(new URL('verified-game-'+ver+'.html',location.href));if(!r)return null;const blob=await r.blob();const bytes=await blob.arrayBuffer();const check=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');return check===hash?blob:null}catch(e){return null}};
+  const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  // An embedded, verified presentation-only delta on top of the unchanged 1.9.8 release.
+  async function upgrade199(base){
+    const bytes=new Uint8Array(await base.arrayBuffer());
+    if(bytes.length!==77242358||await digest(bytes)!==baseExpected)throw Error('Invalid 1.9.8 base');
+    const packed=Uint8Array.from(atob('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'),c=>c.charCodeAt(0));
+    const delta=new Uint8Array(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const target=new Uint8Array(77243998),v=new DataView(delta.buffer,delta.byteOffset,delta.byteLength);
+    let i=0,pos=0;
+    while(i<delta.length){
+      const op=delta[i++];let n,start;
+      if(op===0){if(i+8>delta.length)throw Error('Invalid copy header');start=v.getUint32(i,true);n=v.getUint32(i+4,true);i+=8;if(start+n>bytes.length||pos+n>target.length)throw Error('Invalid copy');target.set(bytes.subarray(start,start+n),pos)}
+      else if(op===1){if(i+4>delta.length)throw Error('Invalid add header');n=v.getUint32(i,true);i+=4;if(i+n>delta.length||pos+n>target.length)throw Error('Invalid add');target.set(delta.subarray(i,i+n),pos);i+=n}
+      else throw Error('Invalid opcode');
+      pos+=n;
+    }
+    if(pos!==target.length||await digest(target)!==expected)throw Error('Invalid 1.9.9 target');
+    const result=new Blob([target],{type:'text/html;charset=utf-8'});
+    try{const cache=await caches.open('japan-adventure-release-'+version);await cache.put(new URL('verified-game-'+version+'.html',location.href),new Response(result))}catch(e){}
+    return result;
+  }
   let blob=await verified(version,expected),fallback=false;
   if(!blob){
-   try{blob=await new Promise((resolve,reject)=>{const worker=new Worker('prepare-1.9.8.js');worker.onmessage=e=>{if(e.data.progress)bar.value+=e.data.progress;else{worker.terminate();if(e.data.error)reject(Error(e.data.error));else resolve(e.data.blob)}};worker.onerror=e=>{worker.terminate();reject(Error(e.message))};worker.postMessage('prepare')})}catch(e){
-    blob=await verified('1.9.4',priorExpected);if(blob)fallback='1.9.4';else{blob=await verified('1.9.3',oldExpected);if(!blob)throw e;fallback='1.9.3';}
-   }
+    let base=await verified('1.9.8',baseExpected);
+    try{
+      if(!base)base=await new Promise((resolve,reject)=>{const worker=new Worker('prepare-1.9.8.js');worker.onmessage=e=>{if(e.data.progress)bar.value+=e.data.progress;else{worker.terminate();if(e.data.error)reject(Error(e.data.error));else resolve(e.data.blob)}};worker.onerror=e=>{worker.terminate();reject(Error(e.message))};worker.postMessage('prepare')});
+      blob=await upgrade199(base);
+    }catch(e){
+      // Do not serve an unverified worker result. Retain the last verified release.
+      blob=await verified('1.9.8',baseExpected);if(blob)fallback='1.9.8';
+      else{blob=await verified('1.9.4',priorExpected);if(blob)fallback='1.9.4';else{blob=await verified('1.9.3',oldExpected);if(!blob)throw e;fallback='1.9.3';}}
+    }
   }
   bar.value=20;const html=await blob.text();
-  if(!html.startsWith('<!doctype html>')||!html.includes(fallback==='1.9.3'?'Ver.1.9.3 知識の魔法':fallback==='1.9.4'?'Ver.1.9.4 地理バトル4700問':'Ver.1.9.8 地理バトル4700問'))throw Error('Invalid game');
+  if(!html.startsWith('<!doctype html>')||!html.includes(fallback==='1.9.3'?'Ver.1.9.3 知識の魔法':fallback==='1.9.4'?'Ver.1.9.4 地理バトル4700問':fallback==='1.9.8'?'Ver.1.9.8 地理バトル4700問':'Ver.1.9.9 地理バトル4700問'))throw Error('Invalid game');
   // Insert before the known game title (also works with an implicit head).
   document.open();document.write(html.replace(/<title(?:\s[^>]*)?>/i,title=>'<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon-192.png" sizes="192x192"><meta name="theme-color" content="#174c48">'+title));document.close();
   // The game can omit an explicit head tag: use its parsed head, not a textual match.

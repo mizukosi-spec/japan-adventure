@@ -1,0 +1,9 @@
+星の大地へ ― 旅立ちの序曲 / 冒険記シリーズ 共通オープニングBGM
+2026年12月29日 正式採用。112 BPM / 4拍子 / 40小節 / 約85.714秒。
+着想：Gustav Holst, The Planets, Op.32, IV. Jupiter, the Bringer of Jollity.
+参照版：Goodwin & Tabb, London, 1921年初版（パブリックドメイン）。
+https://imslp.org/wiki/The_Planets_Op.32_(Holst,_Gustav)
+原曲から主題・音域・輪郭・リズム・和声・構成を大きく変えた独自のRPG向けアレンジ。
+新規MIDI制作、TimGM6mb / FluidSynthによる演奏。既存CD・商用録音・現代の編曲音源の使用なし。
+OGG: 9ea775ed68db2040df4c2446108e15e7dd50afd9b01d0e5bf7c6fcd688d14645
+MP3: d2ce19a9a795eb35378edd905c653c7dec4a5c4105f322a0bb3f308834403077

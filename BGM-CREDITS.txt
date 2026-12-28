@@ -1,0 +1,11 @@
+大地をめぐる冒険 / Adventure across the Land
+あいち冒険記・日本列島冒険記 共通フィールドBGM
+
+原曲: Antonín Dvořák (1841–1904), Symphony No. 8 in G major, Op. 88, IV. Allegro ma non troppo.
+参照楽譜: London, Novello, Ewer & Co., 1892, first edition (originally Symphony No. 4), plate 9231.
+https://commons.wikimedia.org/wiki/File:Symphony_no._4_(i.e._8)_in_G_major,_op._88_(IA_agn7674.0001.001.umich.edu).pdf
+原曲の古い公共領域の総譜を参照し、新規編曲・仮想楽器でレンダリングした音源。
+編曲: 128小節、112 BPM、2/4、約137.14秒。2026-12-28。
+音源レンダリング: FluidSynth, TimGM6mb (Tim Brechbill / David Bolton; GPL-2 soundfont).
+Soundfont本体・既存の演奏録音はこの配布物に同梱していない。
+https://github.com/musescore/musescore-old/commit/90c33ef9d87b3f5ff92efd3b07d89eb455fb1fef

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon-192.png" sizes="192x192"><meta name="theme-color" content="#174c48"><title>日本列島冒険記 Ver.1.9.21</title><style>body{margin:0;background:#e9f3e2;color:#174c48;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}main{text-align:center;padding:2rem}progress{width:min(80vw,360px);accent-color:#17675c}button{padding:10px 20px;border:0;border-radius:10px;background:#17675c;color:white;font:inherit}</style></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon-192.png" sizes="192x192"><meta name="theme-color" content="#174c48"><title>日本列島冒険記 Ver.1.9.22</title><style>body{margin:0;background:#e9f3e2;color:#174c48;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}main{text-align:center;padding:2rem}progress{width:min(80vw,360px);accent-color:#17675c}button{padding:10px 20px;border:0;border-radius:10px;background:#17675c;color:white;font:inherit}</style></head>
 <body><main><h1>日本列島冒険記</h1><p id="loadmsg">冒険の準備をしています…</p><progress id="loadprogress" max="20" value="0"></progress><p id="retry" hidden><button onclick="location.reload()">もう一度読み込む</button></p></main>
 <script>
 (async()=>{
@@ -204,7 +204,30 @@
     try{const cache=await caches.open('japan-adventure-release-'+release21);await cache.put(new URL('verified-game-'+release21+'.html',location.href),new Response(result))}catch(e){}
     return result;
   }
-  let latest21=await verified(release21,release21Expected),newest=latest21||await verified(release20,release20Expected),blob=newest||await verified(version,expected),fallback=false;
+  const release22='1.9.22',release22Expected='2a351963a7c4b8da89b01e8bf43a8f236acac148a8cc33cf66bf26fd07af8abc';
+  async function upgrade1922(base){
+    const bytes=new Uint8Array(await base.arrayBuffer());
+    if(bytes.length!==81945827||await digest(bytes)!==release21Expected)throw Error('Invalid 1.9.21 base');
+    const response=await fetch('./update-1.9.22.bin',{cache:'no-cache'});
+    if(!response.ok)throw Error('Update download failed');
+    const packed=new Uint8Array(await response.arrayBuffer());
+    if(await digest(packed)!=='da93392b8d90b507875d9eaf56389800e60170414b3dc5a557a1466c351692e5')throw Error('Invalid update checksum');
+    const delta=new Uint8Array(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const target=new Uint8Array(82420637),v=new DataView(delta.buffer,delta.byteOffset,delta.byteLength);
+    let i=0,pos=0;
+    while(i<delta.length){
+      const op=delta[i++];let n,start;
+      if(op===0){if(i+8>delta.length)throw Error('Bad copy header');start=v.getUint32(i,true);n=v.getUint32(i+4,true);i+=8;if(start+n>bytes.length||pos+n>target.length)throw Error('Bad copy');target.set(bytes.subarray(start,start+n),pos)}
+      else if(op===1){if(i+4>delta.length)throw Error('Bad add header');n=v.getUint32(i,true);i+=4;if(i+n>delta.length||pos+n>target.length)throw Error('Bad add');target.set(delta.subarray(i,i+n),pos);i+=n}
+      else throw Error('Invalid opcode');
+      pos+=n;
+    }
+    if(pos!==target.length||await digest(target)!==release22Expected)throw Error('Invalid 1.9.22 target');
+    const result=new Blob([target],{type:'text/html;charset=utf-8'});
+    try{const cache=await caches.open('japan-adventure-release-'+release22);await cache.put(new URL('verified-game-'+release22+'.html',location.href),new Response(result))}catch(e){}
+    return result;
+  }
+  let latest22=await verified(release22,release22Expected),latest21=latest22||await verified(release21,release21Expected),newest=latest21||await verified(release20,release20Expected),blob=newest||await verified(version,expected),fallback=false;
   if(!blob){
     let base=await verified('1.9.8',baseExpected);
     try{
@@ -254,8 +277,9 @@
   }
   if(!newest&&!fallback){try{blob=await upgrade1920(blob)}catch(e){console.warn('1.9.20.1 update failed; keeping verified 1.9.19',e);fallback='1.9.19'}}
   if(!latest21&&!fallback){try{blob=await upgrade1921(blob)}catch(e){console.warn('1.9.21 update failed; keeping verified 1.9.20.1',e);fallback='1.9.20.1'}}
+  if(!latest22&&!fallback){try{blob=await upgrade1922(blob)}catch(e){console.warn('1.9.22 update failed; keeping verified 1.9.21',e);fallback='1.9.21'}}
   bar.value=20;const html=await blob.text();
-  if(!html.startsWith('<!doctype html>')||!html.includes(fallback==='1.9.3'?'Ver.1.9.3 知識の魔法':fallback==='1.9.4'?'Ver.1.9.4 地理バトル4700問':fallback==='1.9.8'?'Ver.1.9.8 地理バトル4700問':fallback==='1.9.9'?'Ver.1.9.9 地理バトル4700問':fallback==='1.9.10'?'Ver.1.9.10 地理バトル4700問':fallback==='1.9.11'?'Ver.1.9.11 地理バトル4700問':fallback==='1.9.12'?'Ver.1.9.12 地理バトル4700問' :fallback==='1.9.14'?'Ver.1.9.14 地理バトル4700問':fallback==='1.9.16'?'Ver.1.9.16 地理バトル4700問':fallback==='1.9.17'?'Ver.1.9.17 地理バトル4700問':fallback==='1.9.18'?'Ver.1.9.18 地理バトル4700問':fallback==='1.9.19'?'Ver.1.9.19 地理バトル4700問':fallback==='1.9.20.1'?'Ver.1.9.20.1 地理バトル4700問':'Ver.1.9.21 地理バトル4700問'))throw Error('Invalid game');
+  if(!html.startsWith('<!doctype html>')||!html.includes(fallback==='1.9.3'?'Ver.1.9.3 知識の魔法':fallback==='1.9.4'?'Ver.1.9.4 地理バトル4700問':fallback==='1.9.8'?'Ver.1.9.8 地理バトル4700問':fallback==='1.9.9'?'Ver.1.9.9 地理バトル4700問':fallback==='1.9.10'?'Ver.1.9.10 地理バトル4700問':fallback==='1.9.11'?'Ver.1.9.11 地理バトル4700問':fallback==='1.9.12'?'Ver.1.9.12 地理バトル4700問' :fallback==='1.9.14'?'Ver.1.9.14 地理バトル4700問':fallback==='1.9.16'?'Ver.1.9.16 地理バトル4700問':fallback==='1.9.17'?'Ver.1.9.17 地理バトル4700問':fallback==='1.9.18'?'Ver.1.9.18 地理バトル4700問':fallback==='1.9.19'?'Ver.1.9.19 地理バトル4700問':fallback==='1.9.20.1'?'Ver.1.9.20.1 地理バトル4700問':fallback==='1.9.21'?'Ver.1.9.21 地理バトル4700問':'Ver.1.9.22 地理バトル4700問'))throw Error('Invalid game');
   // Insert before the known game title (also works with an implicit head).
   document.open();document.write(html.replace(/<title(?:\s[^>]*)?>/i,title=>'<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon-192.png" sizes="192x192"><meta name="theme-color" content="#174c48">'+title));document.close();
   // The game can omit an explicit head tag: use its parsed head, not a textual match.

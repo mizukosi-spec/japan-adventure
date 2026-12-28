@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon-192.png" sizes="192x192"><meta name="theme-color" content="#174c48"><title>日本列島冒険記 Ver.1.9.24.4</title><style>body{margin:0;background:#e9f3e2;color:#174c48;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}main{text-align:center;padding:2rem}progress{width:min(80vw,360px);accent-color:#17675c}button{padding:10px 20px;border:0;border-radius:10px;background:#17675c;color:white;font:inherit}</style></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon-192.png" sizes="192x192"><meta name="theme-color" content="#174c48"><title>日本列島冒険記 Ver.1.10.0</title><style>body{margin:0;background:#e9f3e2;color:#174c48;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}main{text-align:center;padding:2rem}progress{width:min(80vw,360px);accent-color:#17675c}button{padding:10px 20px;border:0;border-radius:10px;background:#17675c;color:white;font:inherit}</style></head>
 <body><main><h1>日本列島冒険記</h1><p id="loadmsg">冒険の準備をしています…</p><progress id="loadprogress" max="20" value="0"></progress><p id="retry" hidden><button onclick="location.reload()">もう一度読み込む</button></p></main>
 <script>
 (async()=>{
@@ -308,6 +308,26 @@ async function upgradeBattleBgm(html){
  return (html.slice(0,start)+replacement+html.slice(end)).replaceAll('Ver.1.9.24.1','Ver.1.9.24.4');
 }
 
+
+ async function upgradeSea110(html){
+  if(!html.includes('Ver.1.9.24.4'))throw Error('海の大冒険: 最新版の確認ができません');
+  const hash='0a7a350e2375bd3bb75e39815c21a93a750c9c75a8520779c6c6bca603063d7e',url=new URL('sea-1.10.0.js',location.href);
+  let bytes=null,cache=null;
+  try{cache=await caches.open('japan-adventure-sea-1.10.0');const stored=await cache.match(url);if(stored){const b=new Uint8Array(await stored.arrayBuffer());if(await digest(b)===hash)bytes=b}}catch(e){}
+  if(!bytes){const response=await fetch(url,{cache:'no-cache'});if(!response.ok)throw Error('sea module missing');bytes=new Uint8Array(await response.arrayBuffer());if(await digest(bytes)!==hash)throw Error('sea module checksum');try{if(cache)await cache.put(url,new Response(bytes,{headers:{'Content-Type':'application/javascript;charset=utf-8'}}))}catch(e){}}
+  return injectSea110(html,new TextDecoder().decode(bytes));
+ }
+ function injectSea110(html,code){
+  const marker='let x=Math.round(W/2),y=Math.round(H/2),n=Math.max(44,Math.round(a*1.26))';
+  if(html.split(marker).length!==2)throw Error('sea: walker marker');
+  const anchor='const encOldStart=battle1Start,encOldMarch=march;',index=html.indexOf(anchor);
+  if(index<0||html.indexOf(anchor,index+1)>=0)throw Error('sea: engine marker');
+  const end=html.indexOf('</scr'+'ipt>',index);if(end<index||code.toLowerCase().includes('</scr'+'ipt'))throw Error('sea: script marker');
+  let output=html.slice(0,end)+'\n'+code+'\n'+html.slice(end);
+  output=output.replace(marker,'if(window.sea110Draw?.()){ctx.restore();return}\n'+marker);
+  return output.replaceAll('Ver.1.9.24.4 日本の歴史・文化遺産めぐり','Ver.1.10.0 海の大冒険').replaceAll('Ver.1.9.24.4','Ver.1.10.0');
+ }
+
   let latest23=await verified(release23,release23Expected),latest221=latest23||await verified(release221,release221Expected),latest22=latest221||await verified(release22,release22Expected),latest21=latest22||await verified(release21,release21Expected),newest=latest21||await verified(release20,release20Expected),blob=newest||await verified(version,expected),fallback=false;
   if(!blob){
     let base=await verified('1.9.8',baseExpected);
@@ -365,6 +385,8 @@ async function upgradeBattleBgm(html){
   if(!html.startsWith('<!doctype html>')||!html.includes(fallback==='1.9.3'?'Ver.1.9.3 知識の魔法':fallback==='1.9.4'?'Ver.1.9.4 地理バトル4700問':fallback==='1.9.8'?'Ver.1.9.8 地理バトル4700問':fallback==='1.9.9'?'Ver.1.9.9 地理バトル4700問':fallback==='1.9.10'?'Ver.1.9.10 地理バトル4700問':fallback==='1.9.11'?'Ver.1.9.11 地理バトル4700問':fallback==='1.9.12'?'Ver.1.9.12 地理バトル4700問' :fallback==='1.9.14'?'Ver.1.9.14 地理バトル4700問':fallback==='1.9.16'?'Ver.1.9.16 地理バトル4700問':fallback==='1.9.17'?'Ver.1.9.17 地理バトル4700問':fallback==='1.9.18'?'Ver.1.9.18 地理バトル4700問':fallback==='1.9.19'?'Ver.1.9.19 地理バトル4700問':fallback==='1.9.20.1'?'Ver.1.9.20.1 地理バトル4700問':fallback==='1.9.21'?'Ver.1.9.21 地理バトル4700問':fallback==='1.9.22'?'Ver.1.9.22 地理バトル4700問':fallback==='1.9.22.1'?'Ver.1.9.22.1 地理バトル4700問':'Ver.1.9.23 地理バトル4700問'))throw Error('Invalid game');
   if(!fallback){try{html=upgrade1924Presentation(html)}catch(e){console.warn('1.9.24 presentation unavailable; keeping verified 1.9.23',e);fallback='1.9.23'}}
   if(!fallback){try{html=await upgradeBattleBgm(html)}catch(e){console.warn('Battle BGM unavailable; keeping verified 1.9.24.1',e);}}
+
+  if(!fallback){try{html=await upgradeSea110(html)}catch(e){console.warn('海の大冒険の更新を適用できませんでした。前の検証済み版で起動します。',e);}}
   // Insert before the known game title (also works with an implicit head).
   document.open();document.write(html.replace(/<title(?:\s[^>]*)?>/i,title=>'<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon-192.png" sizes="192x192"><meta name="theme-color" content="#174c48">'+title));document.close();
   // The game can omit an explicit head tag: use its parsed head, not a textual match.

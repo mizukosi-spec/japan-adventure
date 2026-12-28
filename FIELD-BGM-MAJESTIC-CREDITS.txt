@@ -1,0 +1,9 @@
+大地をめぐる冒険 ― 悠久編 / Adventure across the Land: Everlasting Horizon
+あいち冒険記・日本列島冒険記 共通フィールドBGM（2026-12-29 正式採用）
+原曲: Antonín Dvořák (1841–1904), Symphony No. 8 in G major, Op. 88, IV. Allegro ma non troppo.
+前編曲の参照楽譜: London, Novello, Ewer & Co., 1892, first edition (originally Symphony No. 4), plate 9231.
+https://commons.wikimedia.org/wiki/File:Symphony_no._4_(i.e._8)_in_G_major,_op._88_(IA_agn7674.0001.001.umich.edu).pdf
+旧編曲のモチーフから新たな主題を作曲・編曲。76 BPM、4/4、48小節、151.579秒。
+音源レンダリング: FluidSynth, TimGM6mb (Tim Brechbill / David Bolton; GPL-2 soundfont)。
+https://github.com/musescore/musescore-old/commit/90c33ef9d87b3f5ff92efd3b07d89eb455fb1fef
+既存演奏録音・SoundFont本体は同梱しない。OGG・MP3とも正式採用されたループ音源（フェードアウトなし）。

@@ -1,0 +1,10 @@
+雷光の戦い ― 激闘編 / Thunder Battle: Tempest
+あいち冒険記・日本列島冒険記 共通戦闘BGM（2026-12-28）
+原曲: Johann Strauss II (1825–1899), Unter Donner und Blitz, Polka schnell, Op.324.
+参照楽譜: C.A. Spina (Wien), 1868年初版（ピアノ譜）, plate C.S.19.460.
+https://imslp.org/wiki/Unter_Donner_und_Blitz,_Op.324_(Strauss_Jr.,_Johann)
+原曲の跳躍・反復モチーフを起点に新規編曲・仮想楽器演奏（80小節、180 BPM、4/4、106.667秒）。
+音源レンダリング: FluidSynth, TimGM6mb (Tim Brechbill / David Bolton; GPL-2 soundfont)、新規合成打撃音。
+https://github.com/musescore/musescore-old/commit/90c33ef9d87b3f5ff92efd3b07d89eb455fb1fef
+Soundfont本体・既存の演奏録音は同梱していない。
+OGGは採用音源の原本。MP3はOGGから変換したフェードなしの互換再生用。
